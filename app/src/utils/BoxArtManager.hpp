@@ -1,9 +1,8 @@
-#include "Singleton.hpp"
-#include <map>
-#include <cstdio>
-#include <string>
-#include <vector>
 #pragma once
+#include "Singleton.hpp"
+#include <cstddef>
+#include <map>
+#include <string>
 
 struct NVGcontext;
 struct Data;
@@ -20,5 +19,12 @@ class BoxArtManager : public Singleton<BoxArtManager> {
   private:
     std::map<int, bool> m_has_boxart;
     std::map<int, int> m_texture_handle;
-    static void compress_texture(const std::string& path);
+    // Decode `bytes` (any stb_image-supported format: PNG/JPEG/BMP/GIF/TGA/
+    // PSD/PIC/PNM/HDR), resize to the cell's fit box (~300x400), and write
+    // the result as a Switch-loadable PNG at `path`. Returns false on any
+    // failure; callers must remove the cache file on false so the next
+    // refresh can retry cleanly. NOT thread-safe — call under m_mutex.
+    static bool normalize_and_cache(const unsigned char* bytes,
+                                    size_t size,
+                                    const std::string& path);
 };
