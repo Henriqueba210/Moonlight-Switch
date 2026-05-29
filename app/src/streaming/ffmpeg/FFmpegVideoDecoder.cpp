@@ -229,7 +229,7 @@ int FFmpegVideoDecoder::finalize_decoder_setup() {
     AVFrameHolder::instance().prepare(m_use_zero_copy_holder);
 
     if (!m_use_zero_copy_holder) {
-        m_frames_size = Settings::instance().frames_queue_size() + 1;
+        m_frames_size = Settings::instance().effective_frames_queue_size() + 1;
         m_frames = new AVFrame*[m_frames_size];
 
         tmp_frame = av_frame_alloc();

@@ -91,6 +91,9 @@ void merge_discovered_host(std::vector<Host>& hosts, const Host& host) {
     if (!host.mac.empty()) {
         it->mac = host.mac;
     }
+    if (host.is_polaris) {
+        it->is_polaris = true;
+    }
 }
 
 bool is_ipv4_address(const std::string& address) {
@@ -461,6 +464,10 @@ void GameStreamClient::find_hosts(ServerCallback<std::vector<Host>>& callback) {
                         GameStreamClient::external_address_for_mdns(host.address);
                     host.hostname = server_data.hostname;
                     host.mac = server_data.mac;
+                    host.is_polaris = host_looks_like_polaris(
+                        server_data.serverInfoGfeVersion, server_data.hostname);
+                    host.profile = suggest_host_profile(
+                        server_data.serverInfoGfeVersion, server_data.hostname);
                     merge_discovered_host(foundHosts, host);
 
                     auto hostsSnapshot = foundHosts;

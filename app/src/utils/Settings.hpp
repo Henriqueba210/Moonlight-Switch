@@ -1,6 +1,8 @@
 #pragma once
 
 #include "Singleton.hpp"
+#include "../streaming/HostProfile.hpp"
+#include "../streaming/ControllerFeatures.hpp"
 #include <borealis.hpp>
 #include <map>
 #include <cstdio>
@@ -10,6 +12,9 @@
 
 enum VideoCodec : int { H264, H265, AV1 };
 std::string getVideoCodecName(VideoCodec codec);
+
+enum LatencyProfile : int { LATENCY_DEFAULT = 0, LATENCY_LOW = 1 };
+std::string getLatencyProfileName(LatencyProfile profile);
 
 enum AudioBackend : int {
     SDL,
@@ -44,6 +49,16 @@ struct Host {
     std::string hostname;
     std::string mac;
     std::vector<App> favorites;
+
+    // Per-host streaming profile metadata. Default leaves session config alone
+    // so generic Moonlight/Sunshine/GFE hosts behave exactly as before.
+    HostProfile profile = HostProfile::Default;
+
+    // Soft hint: true when the host self-identified as Polaris in serverinfo
+    // (GfeVersion contains "polaris") or via a Polaris-shaped hostname. Used
+    // purely as a UI/profile-default hint — NO client behaviour is gated on
+    // this. Generic hosts simply leave it false.
+    bool is_polaris = false;
 
     [[nodiscard]] std::vector<std::string> connection_addresses() const {
         std::vector<std::string> addresses;
@@ -129,6 +144,15 @@ class Settings : public Singleton<Settings> {
     [[nodiscard]] VideoCodec video_codec() const { return m_video_codec; }
     void set_video_codec(VideoCodec video_codec) { m_video_codec = video_codec; }
 
+    [[nodiscard]] LatencyProfile latency_profile() const { return m_latency_profile; }
+    void set_latency_profile(LatencyProfile profile) { m_latency_profile = profile; }
+
+    [[nodiscard]] bool codec_benchmark_logging() const { return m_codec_benchmark_logging; }
+    void set_codec_benchmark_logging(bool enabled) { m_codec_benchmark_logging = enabled; }
+
+    [[nodiscard]] ControllerEmulationMode controller_emulation_mode() const { return m_controller_emulation_mode; }
+    void set_controller_emulation_mode(ControllerEmulationMode mode) { m_controller_emulation_mode = mode; }
+
     [[nodiscard]] AudioBackend audio_backend() const { return m_audio_backend; }
     void set_audio_backend(AudioBackend audio_backend) { m_audio_backend = audio_backend; }
 
@@ -152,6 +176,18 @@ class Settings : public Singleton<Settings> {
 
     void set_frames_queue_size(int frames_queue_size) { m_frames_queue_size = frames_queue_size; }
     [[nodiscard]] int frames_queue_size() const { return m_frames_queue_size; }
+
+    // Returns the runtime-effective frames queue size: when the LOW latency
+    // profile is active this is pinned to 1, otherwise the user-stored value.
+    // Consumers in the streaming/decoder path should call this rather than
+    // frames_queue_size() so the persisted setting is never overwritten.
+    [[nodiscard]] int effective_frames_queue_size() const {
+        int base = m_frames_queue_size;
+        if (m_latency_profile == LATENCY_LOW) {
+            base = 1;
+        }
+        return effective_frame_queue_size_for_profile(base);
+    }
 
     void set_sops(bool sops) { m_sops = sops; }
     [[nodiscard]] bool sops() const { return m_sops; }
@@ -243,6 +279,9 @@ class Settings : public Singleton<Settings> {
     int m_native_resolution_scale = 100;
     int m_fps = 60;
     VideoCodec m_video_codec = H265;
+    LatencyProfile m_latency_profile = LATENCY_DEFAULT;
+    bool m_codec_benchmark_logging = false;
+    ControllerEmulationMode m_controller_emulation_mode = ControllerEmulationMode::Xbox;
 #ifdef __SWITCH__
     AudioBackend m_audio_backend = AUDREN;
 #else

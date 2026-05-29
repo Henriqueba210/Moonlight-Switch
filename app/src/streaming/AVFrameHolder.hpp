@@ -69,7 +69,7 @@ class AVFrameHolder : public Singleton<AVFrameHolder> {
     }
 
     void prepare(bool transferOwnership = false) {
-        m_frame_queue.limit = Settings::instance().frames_queue_size();
+        m_frame_queue.limit = Settings::instance().effective_frames_queue_size();
         m_frame_queue.setTransferOwnership(transferOwnership);
     }
 

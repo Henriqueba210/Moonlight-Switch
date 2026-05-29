@@ -18,6 +18,9 @@ class SettingsTab : public brls::Box {
     BRLS_BIND(brls::SelectorCell, resolutionScale, "resolution_scale");
     BRLS_BIND(brls::SelectorCell, fps, "fps");
     BRLS_BIND(brls::SelectorCell, codec, "codec");
+    BRLS_BIND(brls::SelectorCell, latencyProfile, "latency_profile");
+    BRLS_BIND(brls::SelectorCell, controllerEmulationMode, "controller_emulation_mode");
+    BRLS_BIND(brls::BooleanCell, codecBenchmarkLogging, "codec_benchmark_logging");
     BRLS_BIND(brls::BooleanCell, requestHdr, "request_hdr");
     BRLS_BIND(brls::SelectorCell, decoder, "decoder");
     BRLS_BIND(brls::BooleanCell, hwDecoding, "use_hw_decoding");

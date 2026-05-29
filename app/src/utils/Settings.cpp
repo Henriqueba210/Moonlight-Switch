@@ -35,6 +35,13 @@ void merge_host(Host& target, const Host& source) {
         target.hostname = source.hostname;
     if (!source.mac.empty())
         target.mac = source.mac;
+    // Polaris-hint flag is server-driven: latch true once detected (avoids
+    // flapping if a later discovery cycle misses the GfeVersion string), but
+    // never auto-clear in case the user is offline at discovery time.
+    if (source.is_polaris)
+        target.is_polaris = true;
+    // Note: `profile` is intentionally NOT merged — it is a user choice and
+    // must survive rediscovery untouched.
 }
 
 std::string make_preferred_path(const fs::path& path) {
@@ -58,6 +65,16 @@ std::string getVideoCodecName(VideoCodec codec) {
             return "settings/av1"_i18n;
         default:
             return "settings/h264"_i18n;
+    }
+}
+
+std::string getLatencyProfileName(LatencyProfile profile) {
+    switch (profile) {
+        case LATENCY_LOW:
+            return "low";
+        case LATENCY_DEFAULT:
+        default:
+            return "default";
     }
 }
 
@@ -189,6 +206,16 @@ void Settings::load() {
                             }
                         }
 
+                        if (json_t* profile = json_object_get(json, "profile")) {
+                            if (json_typeof(profile) == JSON_INTEGER) {
+                                host.profile = host_profile_from_int((int)json_integer_value(profile));
+                            }
+                        }
+
+                        if (json_t* is_polaris = json_object_get(json, "is_polaris")) {
+                            host.is_polaris = json_typeof(is_polaris) == JSON_TRUE;
+                        }
+
                         if (json_t* favorites = json_object_get(json, "favorites")) {
                             size_t size = json_array_size(favorites);
                             for (size_t i = 0; i < size; i++) {
@@ -242,6 +269,29 @@ void Settings::load() {
             if (json_t* video_codec = json_object_get(settings, "video_codec")) {
                 if (json_typeof(video_codec) == JSON_INTEGER) {
                     m_video_codec = (VideoCodec)json_integer_value(video_codec);
+                }
+            }
+
+            if (json_t* latency_profile = json_object_get(settings, "latency_profile")) {
+                if (json_typeof(latency_profile) == JSON_INTEGER) {
+                    auto value = (int)json_integer_value(latency_profile);
+                    if (value == LATENCY_DEFAULT || value == LATENCY_LOW) {
+                        m_latency_profile = (LatencyProfile)value;
+                    }
+                }
+            }
+
+            if (json_t* codec_benchmark_logging = json_object_get(settings, "codec_benchmark_logging")) {
+                m_codec_benchmark_logging = json_typeof(codec_benchmark_logging) == JSON_TRUE;
+            }
+
+            if (json_t* controller_emulation_mode = json_object_get(settings, "controller_emulation_mode")) {
+                if (json_typeof(controller_emulation_mode) == JSON_INTEGER) {
+                    const auto value = (int)json_integer_value(controller_emulation_mode);
+                    if (value == static_cast<int>(ControllerEmulationMode::Xbox) or
+                        value == static_cast<int>(ControllerEmulationMode::Nintendo)) {
+                        m_controller_emulation_mode = static_cast<ControllerEmulationMode>(value);
+                    }
                 }
             }
 
@@ -484,6 +534,8 @@ void Settings::save() {
                     json_object_set_new(json, "remote_address", json_string(host.remoteAddress.c_str()));
                     json_object_set_new(json, "hostname", json_string(host.hostname.c_str()));
                     json_object_set_new(json, "mac", json_string(host.mac.c_str()));
+                    json_object_set_new(json, "profile", json_integer(static_cast<int>(host.profile)));
+                    json_object_set_new(json, "is_polaris", host.is_polaris ? json_true() : json_false());
                     if (json_t* apps = json_array()) {
                         for (auto app: host.favorites) {
                             if (json_t* jsonApp = json_object()) {
@@ -505,6 +557,9 @@ void Settings::save() {
             json_object_set_new(settings, "native_resolution_scale", json_integer(m_native_resolution_scale));
             json_object_set_new(settings, "fps", json_integer(m_fps));
             json_object_set_new(settings, "video_codec", json_integer(m_video_codec));
+            json_object_set_new(settings, "latency_profile", json_integer(m_latency_profile));
+            json_object_set_new(settings, "codec_benchmark_logging", m_codec_benchmark_logging ? json_true() : json_false());
+            json_object_set_new(settings, "controller_emulation_mode", json_integer(static_cast<int>(m_controller_emulation_mode)));
             json_object_set_new(settings, "audio_backend", json_integer(m_audio_backend));
             json_object_set_new(settings, "bitrate", json_integer(m_bitrate));
             json_object_set_new(settings, "decoder_threads", json_integer(m_decoder_threads));

@@ -31,6 +31,29 @@ HostTab::HostTab(const Host& host) : host(host) {
     remove->setText("common/remove"_i18n);
     remove->title->setTextColor(RGB(229, 57, 53));
 
+    const std::vector<HostProfile> profiles = {
+        HostProfile::Default,
+        HostProfile::Compatibility,
+        HostProfile::VisualNovel,
+        HostProfile::LowLatency,
+    };
+    std::vector<std::string> profileNames;
+    int profileSelection = 0;
+    for (int i = 0; i < profiles.size(); i++) {
+        profileNames.push_back(getHostProfileName(profiles[i]));
+        if (profiles[i] == host.profile) {
+            profileSelection = i;
+        }
+    }
+    profile->init("host/profile"_i18n, profileNames, profileSelection,
+                  [this, profiles](int selected) {
+                      if (selected < 0 || selected >= profiles.size()) {
+                          return;
+                      }
+                      this->host.profile = profiles[selected];
+                      Settings::instance().add_host(this->host);
+                  });
+
     reloadHost();
 
     registerAction("host/rename"_i18n, ControllerButton::BUTTON_START,

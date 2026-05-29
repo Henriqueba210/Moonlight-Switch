@@ -86,6 +86,17 @@ void MoonlightSession::connection_started() {
 
     m_active_session->m_stop_requested = false;
     m_active_session->m_is_active = true;
+
+    if (Settings::instance().codec_benchmark_logging()) {
+        brls::Logger::info(
+            "CodecLatencyProbe session_begin codec={} profile={} queue={} fps={} bitrate_kbps={} hdr={}",
+            getVideoCodecName(Settings::instance().video_codec()),
+            getLatencyProfileName(Settings::instance().latency_profile()),
+            Settings::instance().effective_frames_queue_size(),
+            Settings::instance().fps(),
+            Settings::instance().bitrate(),
+            Settings::instance().request_hdr() ? 1 : 0);
+    }
 }
 
 void MoonlightSession::connection_terminated(int error_code) {
@@ -301,6 +312,20 @@ void MoonlightSession::start(ServerCallback<bool> callback, bool is_sunshine) {
         break;
     }
 
+    HostProfile session_profile = HostProfile::Default;
+    for (const auto& saved : Settings::instance().hosts()) {
+        if (saved.has_address(m_address)) {
+            session_profile = saved.profile;
+            break;
+        }
+    }
+    set_active_host_profile(session_profile);
+    apply_host_profile_to_stream_config(
+        session_profile, &m_config,
+        Settings::instance().bitrate(),
+        0,
+        Settings::instance().request_hdr());
+
     LiInitializeConnectionCallbacks(&m_connection_callbacks);
     m_connection_callbacks.stageStarting = connection_stage_starting;
     m_connection_callbacks.stageComplete = connection_stage_complete;
@@ -376,6 +401,7 @@ void MoonlightSession::stop(int terminate_app) {
     }
 
     LiStopConnection();
+    set_active_host_profile(HostProfile::Default);
 }
 
 void MoonlightSession::restart() {
@@ -408,6 +434,21 @@ void MoonlightSession::draw(NVGcontext* vg, int width, int height) {
             m_session_stats.video_render_stats =
                 *m_video_renderer->video_render_stats();
             m_last_stats_update_ms = now;
+        }
+
+        if (Settings::instance().codec_benchmark_logging()) {
+            if (m_last_benchmark_log_ms == 0 || now - m_last_benchmark_log_ms >= 5000) {
+                const auto& d = m_session_stats.video_decode_stats;
+                brls::Logger::info(
+                    "CodecLatencyProbe codec={} profile={} fps_host={:.1f} fps_recv={:.1f} fps_dec={:.1f} recv_ms={:.2f} dec_ms={:.2f} delay_ms={:.2f} dropped={} queue={}",
+                    getVideoCodecName(Settings::instance().video_codec()),
+                    getLatencyProfileName(Settings::instance().latency_profile()),
+                    d.current_host_fps, d.current_received_fps, d.current_decoded_fps,
+                    d.current_receive_time, d.current_decoding_time, d.current_decoder_delay,
+                    d.network_dropped_frames,
+                    Settings::instance().effective_frames_queue_size());
+                m_last_benchmark_log_ms = now;
+            }
         }
     }
 }

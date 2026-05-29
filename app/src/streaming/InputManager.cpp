@@ -4,6 +4,7 @@
 #endif
 
 #include "InputManager.hpp"
+#include "ControllerFeatures.hpp"
 #include "Limelight.h"
 #include "Settings.hpp"
 #include <borealis.hpp>
@@ -343,7 +344,8 @@ void MoonlightInputManager::handleControllers(bool specialKey) {
                 
                 for (int i = 0; i < controllersCount; i++) {
                     Logger::debug("StreamingView: send features message for controller #{}", i);
-                    LiSendControllerArrivalEvent(i, mappedControllersCount, LI_CTYPE_UNKNOWN, 0, LI_CCAP_RUMBLE | LI_CCAP_ACCEL | LI_CCAP_GYRO);
+                    const auto mode = Settings::instance().controller_emulation_mode();
+                    LiSendControllerArrivalEvent(i, mappedControllersCount, limelightControllerType(mode), 0, limelightControllerCapabilities());
                 }
             }
 

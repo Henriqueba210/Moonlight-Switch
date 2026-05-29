@@ -76,7 +76,8 @@
         "wait": "Wait...",
         "wake_up": "Wake up",
         "wake_up_error": "Could not wake up the host",
-        "wake_up_message": "Sending Wake Up"
+        "wake_up_message": "Sending Wake Up",
+        "profile": "Streaming profile"
     },
     "mapping_layout_editor": {
         "remove": "Remove layout",
@@ -90,6 +91,7 @@
         "delete": "Del",
         "hide": "Hide hints",
         "keyboard": "Keyboard",
+        "latency_profile": "Latency profile",
         "mouse": "Mouse",
         "scroll": "Scroll",
         "space": "Space",
@@ -110,6 +112,8 @@
         },
         "debug": "Debug",
         "debugging_view": "Show debugging view",
+        "codec_benchmark_logging": "Log codec latency metrics",
+        "controller_emulation_mode": "Controller emulation",
         "decoder_threads": "Decoder Threads",
         "fps": "FPS",
         "guide_key": "Guide key (clicks immediately)",
@@ -118,6 +122,7 @@
         "h264": "H.264",
         "h265": "HEVC (H.265)",
         "keyboard": "Keyboard",
+        "latency_profile": "Latency profile",
         "keyboard_compact": "Compact",
         "keyboard_fingers": "Taps to open keyboard",
         "keyboard_fullsized": "Full-sized",

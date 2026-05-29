@@ -184,6 +184,42 @@ SettingsTab::SettingsTab() {
                     Settings::instance().set_video_codec(supportedCodecs[selected]);
                 });
 
+    std::vector<LatencyProfile> latencyProfiles = {LATENCY_DEFAULT, LATENCY_LOW};
+    std::vector<std::string> latencyProfileNames;
+    int latencySelection = 0;
+    for (int i = 0; i < latencyProfiles.size(); i++) {
+        latencyProfileNames.push_back(getLatencyProfileName(latencyProfiles[i]));
+        if (latencyProfiles[i] == Settings::instance().latency_profile()) {
+            latencySelection = i;
+        }
+    }
+    latencyProfile->init("settings/latency_profile"_i18n, latencyProfileNames,
+                         latencySelection, [latencyProfiles](int selected) {
+                             Settings::instance().set_latency_profile(latencyProfiles[selected]);
+                         });
+
+    std::vector<ControllerEmulationMode> controllerModes = {
+        ControllerEmulationMode::Xbox,
+        ControllerEmulationMode::Nintendo,
+    };
+    std::vector<std::string> controllerModeNames = {"Xbox / XInput", "Nintendo Switch"};
+    int controllerModeSelection = 0;
+    for (int i = 0; i < controllerModes.size(); i++) {
+        if (controllerModes[i] == Settings::instance().controller_emulation_mode()) {
+            controllerModeSelection = i;
+        }
+    }
+    controllerEmulationMode->init(
+        "settings/controller_emulation_mode"_i18n, controllerModeNames,
+        controllerModeSelection, [controllerModes](int selected) {
+            Settings::instance().set_controller_emulation_mode(controllerModes[selected]);
+        });
+
+    codecBenchmarkLogging->init(
+        "settings/codec_benchmark_logging"_i18n,
+        Settings::instance().codec_benchmark_logging(),
+        [](bool value) { Settings::instance().set_codec_benchmark_logging(value); });
+
     requestHdr->init("settings/request_hdr"_i18n, Settings::instance().request_hdr(),
                      [](bool value) { Settings::instance().set_request_hdr(value); });
 

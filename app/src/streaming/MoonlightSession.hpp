@@ -89,4 +89,5 @@ class MoonlightSession {
 
     SessionStats m_session_stats = {};
     uint64_t m_last_stats_update_ms = 0;
+    uint64_t m_last_benchmark_log_ms = 0;
 };

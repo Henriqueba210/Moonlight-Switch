@@ -200,6 +200,12 @@ void AddHostTab::connectHost(const Host& host) {
                     Host pairedHost = host;
                     pairedHost.hostname = result.value().hostname;
                     pairedHost.mac = result.value().mac;
+                    pairedHost.is_polaris = host_looks_like_polaris(
+                        result.value().serverInfoGfeVersion,
+                        result.value().hostname);
+                    pairedHost.profile = suggest_host_profile(
+                        result.value().serverInfoGfeVersion,
+                        result.value().hostname);
 
                     if (result.value().paired) {
                         showAlert("add_host/paired_error"_i18n, [pairedHost] {

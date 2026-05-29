@@ -8,7 +8,7 @@
         axis="column"
         alignItems="stretch"
         grow="1.0" >
-        
+
         <brls:Box
             width="10000"
             height="auto"
@@ -18,25 +18,34 @@
             paddingRight="@style/brls/tab_details/padding_right"
             paddingBottom="@style/brls/tab_details/padding_bottom"
             paddingLeft="@style/brls/tab_details/padding_left">
-            
+
             <brls:Header
                 title="@i18n/settings/quality"/>
-                
+
             <brls:SelectorCell
                 id="fps"/>
-                    
+
             <brls:SelectorCell
                 id="resolution"/>
 
             <brls:SelectorCell
                 id="resolution_scale"/>
-                
+
             <brls:SelectorCell
                 id="codec"/>
 
+            <brls:SelectorCell
+                id="latency_profile"/>
+
+            <brls:SelectorCell
+                id="controller_emulation_mode"/>
+
+            <brls:BooleanCell
+                id="codec_benchmark_logging"/>
+
             <brls:BooleanCell
                 id="request_hdr"/>
-                
+
             <brls:SelectorCell
                 id="decoder"/>
 
@@ -48,13 +57,13 @@
                 title="@i18n/settings/video_bitrate"
                 subtitle="10.0 Mbps"
                 paddingTop="60"/>
-                
+
             <brls:Slider
                 id="slider"
                 width="auto"
                 height="84"
                 grow="1"/>
-            
+
             <brls:Header
                 title="@i18n/settings/stream_settings"
                 paddingTop="60"
@@ -65,20 +74,20 @@
 
             <brls:BooleanCell
                 id="optimal"/>
-            
+
             <brls:BooleanCell
                 id="pcAudio"/>
-                
+
             <brls:BooleanCell
                 id="volume_amplification"/>
-                
+
             <brls:Header
                 title="@i18n/settings/keys"
                 paddingTop="60"/>
-                
+
             <brls:BooleanCell
                 id="swap_ui"/>
-                
+
             <brls:DetailCell
                 id="swap_game"/>
 
@@ -97,7 +106,7 @@
                 title="@i18n/settings/rumble_force"
                 subtitle="100%"
                 paddingTop="60"/>
-                
+
             <brls:Slider
                 id="rumble_slider"
                 width="auto"
@@ -115,33 +124,33 @@
             <brls:Header
                 title="@i18n/settings/guide_key"
                 paddingTop="60"/>
-            
+
             <brls:DetailCell
                 id="guide_key_buttons"/>
-                
+
             <brls:SelectorCell
                 id="guide_by_system_button"/>
-                
+
             <brls:Header
                 title="@i18n/settings/overlay"
                 paddingTop="60"/>
-                
+
             <brls:SelectorCell
                 id="overlay_time"/>
-            
+
             <brls:DetailCell
                 id="overlay_buttons"/>
-                
+
             <brls:SelectorCell
                 id="overlay_by_system_button"/>
-                
+
             <brls:Header
                 title="@i18n/settings/mouse_input"
                 paddingTop="60"/>
-                
+
             <brls:SelectorCell
                 id="mouse_input_time"/>
-            
+
             <brls:DetailCell
                 id="mouse_input_buttons"/>
 
@@ -154,40 +163,40 @@
 
             <brls:SelectorCell
                 id="keyboard_fingers"/>
-                
+
             <brls:Header
                 title="@i18n/settings/mouse"
                 paddingTop="60"/>
 
             <brls:BooleanCell
                 id="touchscreen_mouse_mode"/>
-                
+
             <brls:BooleanCell
                 id="swap_mouse_keys"/>
-                
+
             <brls:BooleanCell
                 id="swap_mouse_scroll"/>
-        
+
             <brls:Header
                 id="mouse_speed_header"
                 title="@i18n/settings/mouse_speed"
                 subtitle="x1.0"
                 paddingTop="60"/>
-                
+
             <brls:Slider
                 id="mouse_speed_slider"
                 width="auto"
                 height="84"
                 grow="1"/>
-                
+
             <brls:Header
                 title="@i18n/settings/debug"
                 paddingTop="60"
                 lineTop="1px"/>
-                
+
             <brls:BooleanCell
                 id="writeLog"/>
-            
+
         </brls:Box>
 
     </brls:ScrollingFrame>
