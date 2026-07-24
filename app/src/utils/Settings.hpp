@@ -81,14 +81,30 @@ struct Host {
     }
 };
 
-inline bool hosts_match(const Host& lhs, const Host& rhs) {
-    if (!lhs.mac.empty() && !rhs.mac.empty())
-        return lhs.mac == rhs.mac;
+inline bool is_zero_host_mac(const std::string& mac) {
+    size_t hexDigits = 0;
+    for (const char ch : mac) {
+        if (ch == ':' || ch == '-')
+            continue;
+        if (ch != '0')
+            return false;
+        ++hexDigits;
+    }
+    return hexDigits == 12;
+}
 
+inline bool has_usable_host_mac(const std::string& mac) {
+    return !mac.empty() && !is_zero_host_mac(mac);
+}
+
+inline bool hosts_match(const Host& lhs, const Host& rhs) {
     for (const auto& address : lhs.connection_addresses()) {
         if (rhs.has_address(address))
             return true;
     }
+
+    if (has_usable_host_mac(lhs.mac) && has_usable_host_mac(rhs.mac))
+        return lhs.mac == rhs.mac;
 
     return false;
 }

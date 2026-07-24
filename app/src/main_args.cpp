@@ -319,7 +319,10 @@ bool startFromLaunchRequest(LaunchRequest request, bool resetActivityStack) {
 
     auto hosts = Settings::instance().hosts();
     if (auto it = std::find_if(hosts.begin(), hosts.end(), [request](const Host& host) {
-            return host.mac == request.mac || host.has_address(request.ip);
+            return (has_usable_host_mac(request.mac) &&
+                    has_usable_host_mac(host.mac) &&
+                    host.mac == request.mac) ||
+                   host.has_address(request.ip);
         }); it != std::end(hosts)) {
         const Host& host = *it;
         AppInfo info { request.appName, appId.value() };

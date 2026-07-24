@@ -199,7 +199,11 @@ void AddHostTab::connectHost(const Host& host) {
                 if (result.isSuccess()) {
                     Host pairedHost = host;
                     pairedHost.hostname = result.value().hostname;
-                    pairedHost.mac = result.value().mac;
+                    if (has_usable_host_mac(result.value().mac)) {
+                        pairedHost.mac = result.value().mac;
+                    } else {
+                        pairedHost.mac.clear();
+                    }
                     pairedHost.is_polaris = host_looks_like_polaris(
                         result.value().serverInfoGfeVersion,
                         result.value().hostname);

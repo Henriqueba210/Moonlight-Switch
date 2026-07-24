@@ -46,13 +46,13 @@ std::string buildForwarderArgs(const Host& host, const App& app) {
         args += value;
     };
 
-    if (!host.mac.empty()) {
+    if (has_usable_host_mac(host.mac)) {
         append("--host=" + host.mac);
-    } else {
-        const auto preferredAddress = host.preferred_address();
-        if (!preferredAddress.empty()) {
-            append("--ip=" + preferredAddress);
-        }
+    }
+
+    const auto preferredAddress = host.preferred_address();
+    if (!preferredAddress.empty()) {
+        append("--ip=" + preferredAddress);
     }
 
     append("--appid=" + std::to_string(app.app_id));

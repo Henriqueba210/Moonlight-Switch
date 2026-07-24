@@ -57,14 +57,14 @@ void rebind_server_info(SERVER_DATA& server) {
 }
 
 std::string host_key(const Host& host) {
-    if (!host.mac.empty()) {
-        return "mac:" + host.mac;
-    }
     if (!host.address.empty()) {
         return "address:" + host.address;
     }
     if (!host.remoteAddress.empty()) {
         return "remote:" + host.remoteAddress;
+    }
+    if (has_usable_host_mac(host.mac)) {
+        return "mac:" + host.mac;
     }
     return "hostname:" + host.hostname;
 }
@@ -88,7 +88,7 @@ void merge_discovered_host(std::vector<Host>& hosts, const Host& host) {
     if (!host.hostname.empty()) {
         it->hostname = host.hostname;
     }
-    if (!host.mac.empty()) {
+    if (has_usable_host_mac(host.mac)) {
         it->mac = host.mac;
     }
     if (host.is_polaris) {
@@ -477,7 +477,9 @@ void GameStreamClient::find_hosts(ServerCallback<std::vector<Host>>& callback) {
                     host.remoteAddress =
                         GameStreamClient::external_address_for_mdns(host.address);
                     host.hostname = server_data.hostname;
-                    host.mac = server_data.mac;
+                    if (has_usable_host_mac(server_data.mac)) {
+                        host.mac = server_data.mac;
+                    }
                     host.is_polaris = host_looks_like_polaris(
                         server_data.serverInfoGfeVersion, server_data.hostname);
                     host.profile = suggest_host_profile(
@@ -560,7 +562,7 @@ void GameStreamClient::cache_server_data(const std::string& address,
                                          const SERVER_DATA& data) {
     m_server_data[address] = data;
     rebind_server_info(m_server_data[address]);
-    if (!data.mac.empty()) {
+    if (has_usable_host_mac(data.mac)) {
         m_active_addresses["mac:" + data.mac] = address;
     }
 }

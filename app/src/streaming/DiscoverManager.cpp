@@ -57,7 +57,9 @@ void DiscoverManager::loop() {
                 host.remoteAddress =
                     GameStreamClient::external_address_for_mdns(host.address);
                 host.hostname = server_data.hostname;
-                host.mac = server_data.mac;
+                if (has_usable_host_mac(server_data.mac)) {
+                    host.mac = server_data.mac;
+                }
                 auto it = std::find_if(_hosts.begin(), _hosts.end(), [host](const Host& existing) {
                     return hosts_match(existing, host);
                 });
@@ -73,7 +75,7 @@ void DiscoverManager::loop() {
                     if (!host.hostname.empty()) {
                         it->hostname = host.hostname;
                     }
-                    if (!host.mac.empty()) {
+                    if (has_usable_host_mac(host.mac)) {
                         it->mac = host.mac;
                     }
                 }
