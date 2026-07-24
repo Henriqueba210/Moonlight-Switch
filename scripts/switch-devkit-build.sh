@@ -5,7 +5,7 @@ IMAGE="${MOONLIGHT_SWITCH_DEVKIT_IMAGE:-docker.io/devkitpro/devkita64:20260219}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
-docker run --rm \
+docker run --rm -i \
   --userns=keep-id \
   -e HOME=/tmp \
   -v "$ROOT:/work:rw" \
@@ -21,7 +21,7 @@ source /opt/devkitpro/switchvars.sh
 perl -0pi -e 's/include_directories\(\$\{PROJECT_SOURCE_DIR\}\/include\)/include_directories(BEFORE \$\{PROJECT_SOURCE_DIR\}\/include)/; s/target_include_directories\(enet SYSTEM PUBLIC include\)/target_include_directories(enet BEFORE PUBLIC include)/' \
   extern/moonlight-common-c/enet/CMakeLists.txt
 
-cmake -B build/switch -DPLATFORM_SWITCH=ON -DCMAKE_BUILD_TYPE=Release
+cmake -B build/switch -DPLATFORM_SWITCH=ON -DUSE_DEKO3D=ON -DCMAKE_BUILD_TYPE=Release
 cmake --build build/switch --target Moonlight.nro -j"$(nproc)"
 
 # Some incremental CMake runs report the custom target as complete while the
