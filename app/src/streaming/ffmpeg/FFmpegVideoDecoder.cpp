@@ -6,7 +6,11 @@
 #include "MoonlightSession.hpp"
 
 #if defined(_WIN32)
+#if defined(__SDL3__)
+#include <SDL3/SDL.h>
+#else
 #include <SDL.h>
+#endif
 #endif
 
 extern "C" {
@@ -226,10 +230,12 @@ int FFmpegVideoDecoder::finalize_decoder_setup() {
 #elif defined(USE_D3D11_RENDERER)
     m_use_zero_copy_holder = ffmpeg::decoder::useD3D11ZeroCopyHolder(m_d3d11);
 #endif
-    AVFrameHolder::instance().prepare(m_use_zero_copy_holder);
+    AVFrameHolder::instance().prepare(m_stream_fps, m_use_zero_copy_holder);
 
     if (!m_use_zero_copy_holder) {
-        m_frames_size = Settings::instance().effective_frames_queue_size() + 1;
+        m_frames_size = static_cast<int>(AVFrameQueue::capacityFor(
+                            Settings::instance().frames_queue_size())) +
+                        1;
         m_frames = new AVFrame*[m_frames_size];
 
         tmp_frame = av_frame_alloc();
@@ -356,9 +362,9 @@ int FFmpegVideoDecoder::setup(int video_format, int width, int height,
     brls::Logger::info(
         "FFmpeg: Setup with format: {}, width: {}, height: {}, fps: {}", format, width, height, redraw_rate);
 
-    // av_log_set_level(AV_LOG_WARNING);
-    av_log_set_level(AV_LOG_INFO);
-    av_log_set_callback(&ffmpegLog); // Uncomment to see FFMpeg logs
+    av_log_set_level(AV_LOG_WARNING);
+    // av_log_set_level(AV_LOG_INFO);
+    // av_log_set_callback(&ffmpegLog); // Uncomment to see FFMpeg logs
 #if LIBAVCODEC_VERSION_INT < AV_VERSION_INT(58, 10, 100)
     avcodec_register_all();
 #endif

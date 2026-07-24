@@ -21,7 +21,9 @@
 #include <chrono>
 #include <nanovg.h>
 
-#if defined(__SDL2__)
+#if defined(__SDL3__)
+#include <SDL3/SDL.h>
+#elif defined(__SDL2__)
 #include <SDL2/SDL.h>
 #endif
 
@@ -32,7 +34,7 @@ extern void updatePreferredDisplayMode(bool streamActive);
 #endif
 
 void setBottomBarStatus(const char *value) {
-#if defined(__SDL2__)
+#if defined(__SDL2__) || defined(__SDL3__)
     SDL_SetHint(SDL_HINT_IOS_HIDE_HOME_INDICATOR, value);
 #endif
 }
@@ -336,10 +338,7 @@ void StreamingView::draw(NVGcontext* vg, float x, float y, float width,
                                   "Average receive time: {:.{}f} | {:.{}f} ms\n"
                                   "Average decode time: {:.{}f} | {:.{}f} ms\n"
                                   "Average decoder delay: {:.{}f} | {:.{}f} ms\n"
-                                  "Average rendering time: {:.{}f} ms\n"
-                                  "Frame holder push/get rate: {}\n"
-                                  "Frames queue reuses | drops: {} | {}\n"
-                                  "Frames queue: {}",
+                                  "Average rendering time: {:.{}f} ms\n",
                                   stats->video_decode_stats.network_dropped_frames,
                                   stats->video_decode_stats.current_receive_time, 2,
                                   stats->video_decode_stats.session_receive_time, 2,
@@ -347,11 +346,47 @@ void StreamingView::draw(NVGcontext* vg, float x, float y, float width,
                                   stats->video_decode_stats.session_decoding_time, 2,
                                   stats->video_decode_stats.current_decoder_delay, 2,
                                   stats->video_decode_stats.session_decoder_delay, 2,
-                                  stats->video_render_stats.rendering_time, 2,
-                                  AVFrameHolder::instance().getStat(),
+                                  stats->video_render_stats.rendering_time, 2);
+
+        if (stats->video_render_stats.gpu_timed_frames > 0) {
+            statistics += fmt::format("Average GPU render time: {:.{}f} ms\n",
+                                      stats->video_render_stats.gpu_rendering_time, 2);
+        }
+
+        if (stats->video_render_stats.post_processed_frames > 0) {
+            statistics += fmt::format(
+                "Average post-processing pass time: {:.{}f} ms (D:{:.{}f} | U:{:.{}f} | S:{:.{}f})\n",
+                /* "Post-processed frames: {} / {}\n", */
+                stats->video_render_stats.post_processing_time, 2,
+                stats->video_render_stats.dithering_time, 2,
+                stats->video_render_stats.upscaling_time, 2,
+                stats->video_render_stats.sharpening_time, 2
+                /*stats->video_render_stats.post_processed_frames, */
+                /*stats->video_render_stats.rendered_frames*/);
+        }
+
+        statistics += fmt::format("Frames queue underflows | skipped: {} | {}\n"
+                                  "Queue empty | startup holds: {} | {}\n"
+                                  "Queue overflow | paced skips: {} | {}\n"
+                                  "Scheduled frame holds: {}\n"
+                                  "Frames presented by local clock: {}\n"
+                                  "Playout resyncs | estimated source: {} | {:.2f} FPS\n"
+                                  "Max pushes between draws: {}\n"
+                                  "Frames queue depth | target | capacity: {} | {} | {}",
                                   AVFrameHolder::instance().getFakeFrameStat(),
                                   AVFrameHolder::instance().getFrameDropStat(),
-                                  AVFrameHolder::instance().getFrameQueueSize());
+                                  AVFrameHolder::instance().getFrameQueueEmptyStat(),
+                                  AVFrameHolder::instance().getFrameQueueRebufferHoldStat(),
+                                  AVFrameHolder::instance().getFrameQueueOverflowDropStat(),
+                                  AVFrameHolder::instance().getFrameQueuePacingSkipStat(),
+                                  AVFrameHolder::instance().getFrameQueueScheduledHoldStat(),
+                                  AVFrameHolder::instance().getFrameQueueLocalClockPacedFrameStat(),
+                                  AVFrameHolder::instance().getFrameQueuePlayoutResyncStat(),
+                                  AVFrameHolder::instance().getFrameQueueEstimatedSourceFps(),
+                                  AVFrameHolder::instance().getFrameQueueMaxPushBurstStat(),
+                                  AVFrameHolder::instance().getFrameQueueSize(),
+                                  AVFrameHolder::instance().getFrameQueueTargetDepth(),
+                                  AVFrameHolder::instance().getFrameQueueCapacity());
 
         nvgFontFaceId(vg, Application::getFont(FONT_REGULAR));
         nvgFontSize(vg, 20);
