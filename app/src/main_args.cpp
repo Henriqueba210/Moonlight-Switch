@@ -318,12 +318,15 @@ bool startFromLaunchRequest(LaunchRequest request, bool resetActivityStack) {
     }
 
     auto hosts = Settings::instance().hosts();
-    if (auto it = std::find_if(hosts.begin(), hosts.end(), [request](const Host& host) {
-            return (has_usable_host_mac(request.mac) &&
-                    has_usable_host_mac(host.mac) &&
-                    host.mac == request.mac) ||
-                   host.has_address(request.ip);
-        }); it != std::end(hosts)) {
+    auto it = std::find_if(hosts.begin(), hosts.end(), [request](const Host& host) {
+        return !request.ip.empty() && host.has_address(request.ip);
+    });
+    if (it == std::end(hosts) && has_usable_host_mac(request.mac)) {
+        it = std::find_if(hosts.begin(), hosts.end(), [request](const Host& host) {
+            return has_usable_host_mac(host.mac) && host.mac == request.mac;
+        });
+    }
+    if (it != std::end(hosts)) {
         const Host& host = *it;
         AppInfo info { request.appName, appId.value() };
 
